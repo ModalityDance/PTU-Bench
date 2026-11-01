@@ -134,7 +134,7 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate tool identification precision and recall.")
     parser.add_argument("--model", "-m", required=True, help="Model name used for predictions (e.g., gpt-4o, MiniCPM)")
     parser.add_argument("--ground-truth", "-g", default=None, help="Path to ground truth JSON (default: data/corrected_tools.json)")
-    parser.add_argument("--predictions", "-p", default=None, help="Path to predictions JSON (default: results/all_tools_identified_{model}.json)")
+    parser.add_argument("--predictions", "-p", default=None, help="Path to predictions JSON (default: results/task_i_results_{model}.json)")
     parser.add_argument("--output-json", "-o", default=None, help="Path to save output JSON (default: results/eval_tool_finding_{model}.json)")
     parser.add_argument("--match-method", choices=["fuzzy", "string"], default="fuzzy", help="Method to match tools (fuzzy or string)")
     parser.add_argument("--threshold", "-t", type=float, default=0.75, help="Fuzzy match threshold (0.0 to 1.0), ignored for 'string' method")
@@ -145,7 +145,7 @@ def main():
     if args.ground_truth is None:
         args.ground_truth = os.path.join(DATA_DIR, "corrected_tools.json")
     if args.predictions is None:
-        args.predictions = os.path.join(RESULTS_DIR, f"all_tools_identified_{args.model}.json")
+        args.predictions = os.path.join(RESULTS_DIR, f"task_i_results_{args.model}.json")
     if args.output_json is None:
         args.output_json = os.path.join(RESULTS_DIR, f"eval_tool_finding_{args.model}.json")
 

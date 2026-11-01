@@ -28,16 +28,25 @@ def resolve_image_path(img_path: str) -> str:
         return os.path.join(DATA_DIR, relative_part)
     return img_path
 
-def get_image_mime_type(image_path: str) -> str:
-    ext = os.path.splitext(image_path)[1].lower()
-    return {'png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp'}.get(ext, 'image/png')
+def get_image_mime_type(image_data: bytes) -> str:
+    if image_data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if image_data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if image_data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if image_data.startswith(b"RIFF") and image_data[8:12] == b"WEBP":
+        return "image/webp"
+    raise ValueError("Unsupported or unrecognized image format")
 
 def identify_all_tools(image_path: str, model: str, max_retries: int = 3, retry_delay: int = 5) -> Optional[List[str]]:
     """Identifies all tools in an image and returns them as a list of strings."""
     try:
         with open(image_path, "rb") as f:
-            image_base64 = base64.b64encode(f.read()).decode('utf-8')
-        mime_type = get_image_mime_type(image_path)
+            image_data = f.read()
+
+        mime_type = get_image_mime_type(image_data)
+        image_base64 = base64.b64encode(image_data).decode("utf-8")
     except Exception as e:
         print(f"  Error reading image: {e}")
         return None
@@ -54,7 +63,7 @@ def identify_all_tools(image_path: str, model: str, max_retries: int = 3, retry_
                 ]
             }
         ],
-        "max_tokens": 500 # Slightly increased in case there are many tools
+        "max_tokens": 1000 # Slightly increased in case there are many tools
     }
     
     for attempt in range(max_retries):
@@ -62,13 +71,27 @@ def identify_all_tools(image_path: str, model: str, max_retries: int = 3, retry_
             response = requests.post(CHAT_API_URL, headers=headers, json=payload, timeout=240)
             response.raise_for_status()
             result = response.json()
-            
-            if "choices" in result and len(result["choices"]) > 0:
-                content = result["choices"][0].get("message", {}).get("content", "").strip()
-                # Parse the comma-separated string into a clean list of individual tools
-                tools_list = [tool.strip() for tool in content.split(',') if tool.strip()]
-                return tools_list
-            return None
+
+            choices = result.get("choices") if isinstance(result, dict) else None
+            if not isinstance(choices, list) or not choices:
+                return None
+
+            choice = choices[0]
+            if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+                return None
+
+            message = choice.get("message")
+            if not isinstance(message, dict) or message.get("refusal") or "content" not in message:
+                return None
+
+            content = message["content"]
+            if not isinstance(content, str):
+                return None
+
+            content = content.strip()
+            # Parse the comma-separated string into a clean list of individual tools
+            tools_list = [tool.strip() for tool in content.split(',') if tool.strip()]
+            return tools_list
         except requests.exceptions.Timeout:
             if attempt < max_retries - 1: time.sleep(retry_delay)
         except requests.exceptions.HTTPError as e:
@@ -120,7 +143,7 @@ def main():
     
     os.makedirs(args.output_dir, exist_ok=True)
     
-    checkpoint_file = f"all_tools_identified_{args.model.replace('/', '_')}.json"
+    checkpoint_file = f"task_i_results_{args.model.replace('/', '_')}.json"
     checkpoint_path = os.path.join(args.output_dir, checkpoint_file)
     completed_results = load_checkpoint(checkpoint_path)
 
@@ -144,7 +167,7 @@ def main():
         # No longer passing task_instruct
         identified_tools_list = identify_all_tools(image_path, args.model)
         
-        if identified_tools_list:
+        if identified_tools_list is not None:
             print(f"  Identified tools: {identified_tools_list}")
             completed_results[comp_id] = {
                 "id": comp_id,

@@ -78,7 +78,7 @@ def vqa_image_minicpm(model, tokenizer, image_fp, prompt):
 # =========================
 def process_batch(json_file, model_name):
     # Output name matches the mPLUG naming convention
-    output_file = os.path.join(RESULTS_DIR, f"all_tools_identified_{model_name.replace('/', '_')}.json")
+    output_file = os.path.join(RESULTS_DIR, f"task_i_results_{model_name.replace('/', '_')}.json")
     
     model, tokenizer = load_minicpm(model_name)
     

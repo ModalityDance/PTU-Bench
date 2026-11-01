@@ -26,15 +26,24 @@ def resolve_image_path(img_path: str) -> str:
         return os.path.join(DATA_DIR, relative_part)
     return img_path
 
-def get_image_mime_type(image_path: str) -> str:
-    ext = os.path.splitext(image_path)[1].lower()
-    return {'png': 'image/png', '.jpg': 'image/jpg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp'}.get(ext, 'image/png')
+def get_image_mime_type(image_data: bytes) -> str:
+    if image_data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if image_data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if image_data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if image_data.startswith(b"RIFF") and image_data[8:12] == b"WEBP":
+        return "image/webp"
+    raise ValueError("Unsupported or unrecognized image format")
 
 def identify_tools(image_path: str, task_instruct: str, model: str, max_retries: int = 2, retry_delay: int = 5) -> Optional[str]:
     try:
         with open(image_path, "rb") as f:
-            image_base64 = base64.b64encode(f.read()).decode('utf-8')
-        mime_type = get_image_mime_type(image_path)
+            image_data = f.read()
+
+        mime_type = get_image_mime_type(image_data)
+        image_base64 = base64.b64encode(image_data).decode("utf-8")
     except Exception as e:
         print(f"  Error reading image: {e}")
         return None
@@ -56,8 +65,8 @@ def identify_tools(image_path: str, task_instruct: str, model: str, max_retries:
                 ]
             }
         ],
-        "max_tokens": 3000, # try 1000
-        "stop": ["\n"]
+        "max_tokens": 3000,
+        # "stop": ["\n"]
     }
     
     for attempt in range(max_retries):
@@ -65,9 +74,24 @@ def identify_tools(image_path: str, task_instruct: str, model: str, max_retries:
             response = requests.post(CHAT_API_URL, headers=headers, json=payload, timeout=300)
             response.raise_for_status()
             result = response.json()
-            if "choices" in result and len(result["choices"]) > 0:
-                return result["choices"][0].get("message", {}).get("content", "").strip()
-            return None
+
+            choices = result.get("choices") if isinstance(result, dict) else None
+            if not isinstance(choices, list) or not choices:
+                return None
+
+            choice = choices[0]
+            if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+                return None
+
+            message = choice.get("message")
+            if not isinstance(message, dict) or message.get("refusal") or "content" not in message:
+                return None
+
+            content = message["content"]
+            if not isinstance(content, str):
+                return None
+
+            return content.strip()
         except requests.exceptions.Timeout:
             print(f"Attempt {attempt + 1}: Timeout. Retrying...")
             if attempt < max_retries - 1: time.sleep(retry_delay)
@@ -141,7 +165,7 @@ def main():
         print(f"  Querying {args.model}...")
         identified_tools = identify_tools(image_path, item_data["task_instruct"], args.model)
         
-        if identified_tools:
+        if identified_tools is not None:
             print(f"  ✓ Identified tools: {identified_tools}")
             completed_results[comp_id] = {
                 "id": comp_id,

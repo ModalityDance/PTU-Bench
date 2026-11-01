@@ -104,7 +104,7 @@ def vqa_image_mplug(model, processor, tokenizer, image_fp, prompt, max_new_token
 # Batch Processing 
 # =========================
 def process_batch(json_file, model_name):
-    output_file = os.path.join(RESULTS_DIR, f"all_tools_identified_{model_name.replace('/', '_')}.json")
+    output_file = os.path.join(RESULTS_DIR, f"task_i_results_{model_name.replace('/', '_')}.json")
     
     model, processor, tokenizer = load_mplug_owl3(model_name)
     

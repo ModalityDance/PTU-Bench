@@ -8,7 +8,7 @@ TARGET_DIR="$SCRIPT_DIR/../data"
 
 echo "Downloading PTU-Bench dataset from Hugging Face..."
 
-pip install -qU huggingface_hub
+pip3 install -qU huggingface_hub
 
 hf download $DATASET \
   --repo-type dataset \

@@ -133,7 +133,7 @@ def vqa_image_openflamingo(model, image_processor, tokenizer, device, image_fp, 
 
 def process_batch(json_file, model_name):
     """Process all images one by one, saving results incrementally."""
-    output_file = os.path.join(RESULTS_DIR, f"all_tools_identified_openflamingo.json")
+    output_file = os.path.join(RESULTS_DIR, f"task_i_results_openflamingo.json")
 
     model, image_processor, tokenizer, device = load_openflamingo(model_name)
 
