@@ -8,7 +8,7 @@
 <div align="center">
 
   <!-- Project Page -->
-  <a href="https://modalitydance.github.io/PhysTool-Bench/">
+  <a href="https://modalitydance.github.io/PTU-Bench/">
     <img src="https://img.shields.io/badge/Project-Page-6a5acd?style=for-the-badge" alt="Project Page">
   </a>
 
@@ -316,15 +316,15 @@ If you use **_PTU-Bench_** in your research or applications, please consider cit
 
 <div align="center">
 
-<a href="https://github.com/ModalityDance/PhysTool-Bench">
+<a href="https://github.com/ModalityDance/PTU-Bench">
   <img src="https://img.shields.io/badge/⭐ Star%20us%20on%20GitHub-181717?style=for-the-badge&logo=github&logoColor=white" />
 </a>
 
-<a href="https://github.com/ModalityDance/PhysTool-Bench/issues">
+<a href="https://github.com/ModalityDance/PTU-Bench/issues">
   <img src="https://img.shields.io/badge/🐞 Report%20Issues-e74c3c?style=for-the-badge&logo=github" />
 </a>
 
-<a href="https://github.com/ModalityDance/PhysTool-Bench/discussions">
+<a href="https://github.com/ModalityDance/PTU-Bench/discussions">
   <img src="https://img.shields.io/badge/💬 Discussions-20c997?style=for-the-badge&logo=github" />
 </a>
 <br/>
