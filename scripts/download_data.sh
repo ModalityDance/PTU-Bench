@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-DATASET="ModalityDance/PhysTool-Bench"
+DATASET="ModalityDance/PTU-Bench"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$SCRIPT_DIR/../data"

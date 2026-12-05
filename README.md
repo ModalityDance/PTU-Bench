@@ -23,7 +23,7 @@
   </a>
 
   <!-- HuggingFace Datasets -->
-  <a href="https://huggingface.co/datasets/ModalityDance/PhysTool-Bench">
+  <a href="https://huggingface.co/datasets/ModalityDance/PTU-Bench">
     <img src="https://img.shields.io/badge/HuggingFace-Datasets-fcc21b?style=for-the-badge&logo=huggingface&logoColor=white" alt="HF Datasets">
   </a>
 
@@ -153,7 +153,7 @@ chmod +x scripts/download_data.sh
 
 or download manually from:
 
-* https://huggingface.co/datasets/ModalityDance/PhysTool-Bench
+* https://huggingface.co/datasets/ModalityDance/PTU-Bench
 
 
 ### 3. Inference <span id="infer"></span>
