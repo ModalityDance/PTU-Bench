@@ -31,14 +31,18 @@
 
 
 
-Welcome to _PTU-Bench_ ! 👋
+Welcome to _PTU-Bench_! 👋
 
-**_PTU-Bench_ (_Physical Tool-Use benchmark_) evaluates how well MLLMs perceive, select, and sequence physical tools in real-world scenes.**
+**_PTU-Bench_** (**P**hysical **T**ool-**U**se benchmark) evaluates how well MLLMs perceive, select, and sequence physical tools in real-world scenes.
 
 It consists of 2 tasks that separate **visual recognition** from **functional planning**:
 
 - **Task I – Tool Recognition**: List all visible tools in a cluttered scene (image only).  
-- **Task II – Tool Selection & Planning**: Given an **real scenario image** + a **brief task instruction**, output the **ordered sequence** of required tools.
+- **Task II – Tool Selection & Planning**: Given a **scenario image** + a **brief task instruction**, output the **ordered sequence** of required tools.
+
+## 📰 News <span id="news"></span>
+
+- **December 2, 2026:** Our paper has been accepted to the **AAAI 2027 Main Technical Track**!
 
 ## 📊 Dataset at a Glance
 
@@ -73,6 +77,7 @@ It consists of 2 tasks that separate **visual recognition** from **functional pl
 ## 📑 Table of Contents <span id="table-of-contents"></span>
 
 
+* <a href='#news'>📰 News</a>
 * <a href='#quick-start'>🚀 Quick Start</a>
   * <a href='#installation'>Installation</a>
   * <a href='#data'>Download Data</a>
@@ -96,7 +101,7 @@ It consists of 2 tasks that separate **visual recognition** from **functional pl
 
 Since different models require conflicting versions of transformers and other libraries, we provide **separate** Conda environments for running **different model families**. Choose the one that matches the model you want to evaluate.
 
-If you prefer using models via **API** (e.g., GPT-4o), you can **skip** the environment setup and directly run the inference scripts with your API key.
+For **API-based inference** (e.g., GPT-4o), you can skip the local-model GPU environments. Use Python 3.10 and install `requests` (`pip install requests`). The API scripts currently use `https://api.gpt.ge/v1/chat/completions`; provide a key valid for that endpoint, or update `CHAT_API_URL` in both API inference scripts to use your provider.
 
 #### **Conda (recommended)**
 
@@ -131,12 +136,12 @@ pip install "transformers<5.0.0" "timm>=1.0.0" "accelerate>=1.0.0"
 pip install sentencepiece pillow decord einops minicpmo hyperpyyaml speechbrain librosa onnx onnxruntime-gpu
 ```
 
-#### **Hardware Requirements (recommended to fill)**
+#### **Hardware and Software**
 
-* GPU: Recommended for training and inference (CUDA-compatible)
+* GPU: A CUDA-compatible GPU is recommended for local-model inference; API-based inference does not require a local GPU.
 * Python: **3.10**
 * CUDA: **12.1 / 12.4**
-* Frameworks: **PyTorch 2.4.0, Transformers (version varies per model), Accelerate**
+* Frameworks: **PyTorch, Transformers, Accelerate** (versions vary by model; see the installation commands above).
 
 
 ### 2. Download datasets <span id="data"></span>
@@ -155,7 +160,7 @@ or download manually from:
 
 #### **Task I Inference**
 
-Throught API:
+Through API:
 ```bash
 python scripts/inference/task_i_api.py -t YOUR_API_KEY -m <model_name> -i data/generation_checkpoint.json -o results --delay 1
 
@@ -173,7 +178,7 @@ python scripts/inference/task_i_Openflamingo9B.py
 
 #### **Task II Inference**
 
-Throught API:
+Through API:
 ```bash
 python scripts/inference/task_ii_api.py -t YOUR_API_KEY -m <model_name> -i data/generation_checkpoint.json -o results --delay 2
 
@@ -194,13 +199,15 @@ python scripts/inference/task_ii_Openflamingo9B.py
 
 #### **Task I**
 
+Use `fuzzy` or `strict` for `--match-method`. Predictions are the tool lists from Task I inference; `--output-json` specifies where evaluation results are saved.
+
 ```bash
 python scripts/evaluation/eval_tool_finding.py \
     --model <model_name> \
     --ground-truth data/corrected_tools.json \
-    --predictions results/all_tools_identified_<model_name>.json \    # predicted tool lists from Task I inference
-    --output-json results/eval_tool_finding_<model_name>.json \       # where evaluation results will be saved
-    --match-method {fuzzy|strict}
+    --predictions results/all_tools_identified_<model_name>.json \
+    --output-json results/eval_tool_finding_<model_name>.json \
+    --match-method fuzzy
 
 # For example:
 python scripts/evaluation/eval_tool_finding.py \
@@ -227,7 +234,7 @@ python scripts/evaluation/eval_gemini.py -t sk-xxxx -m MiniCPM \
     -k 1,2,3
 ```
 
-Use exsiting matching pairs:
+Use existing matching pairs:
 ```bash
 python scripts/evaluation/eval_offline.py -m <model_name> \
     -r results/task_ii_results_<model_name>.json \
@@ -276,7 +283,7 @@ _PTU-Bench_ is built through **controlled expansion and iterative refinement** �
 
 ## 🌱 **Acknowledgements** <span id="acknowledgements"></span>
 
-An example: We would like to thank the contributors, open-source projects, and research communities whose work made **_PTU-Bench_** possible. This project builds upon ideas, tools, and datasets developed by the broader machine learning and information retrieval ecosystem.
+We would like to thank the contributors, open-source projects, and research communities whose work made **_PTU-Bench_** possible. This project builds upon ideas, tools, and datasets developed by the broader machine learning and information retrieval ecosystem.
 
 - 🖼️ **Image Generation** – [Nano Banana Pro](https://aistudio.google.com/models/nano-banana) (synthetic scene rendering)  
 - 🧠 **Open‑weight Models**  
@@ -296,7 +303,7 @@ This project is licensed under the **MIT License**. Please refer to the `LICENSE
 
 ## 📚 **Citation** <span id="citation"></span>
 
-If you use **_PTU-Bench_** in your research or applications, please consider citing:
+If you use **_PTU-Bench_** in your research or applications, please consider citing the arXiv version below. The paper has been accepted to AAAI 2027; proceedings citation details will be added when available.
 
 ```bibtex
 @article{PTU-Bench2026,
